@@ -49,6 +49,7 @@ export default defineConfig([
             "@typescript-eslint/no-unnecessary-condition": "warn",
             "@typescript-eslint/prefer-nullish-coalescing": "warn",
             "@typescript-eslint/prefer-optional-chain": "warn",
+            "@typescript-eslint/restrict-template-expressions": "none",
 
             "no-console": ["warn", { allow: ["warn", "error"] }],
             "no-debugger": "error",
