@@ -2,17 +2,20 @@ import type { JSX } from "react";
 import "./App.css";
 import { TeamsSection } from "./components/TeamsSection";
 import { SettingsSection } from "./components/SettingsSection";
-import { ProgressSection } from "./components/ProgressSection";
 import { PlayersSection } from "./components/PlayersSection";
 import { useGame } from "./store";
 import { GameScreen } from "./components/GameScreen";
 import { ResultsScreen } from "./components/ResultsScreen";
+import { ReviewScreen } from "./components/ReviewScreen";
 
 function App(): JSX.Element {
     const { screen, startGame } = useGame((s) => s);
     const playersCount = useGame((s) => s.players.length);
+    const hasSave = useGame((s) => s.words.length > 0);
+    const loadGame = useGame((s) => s.loadGame);
 
     if (screen === "game") return <GameScreen />;
+    if (screen === "review") return <ReviewScreen />;
     if (screen === "results") return <ResultsScreen />;
 
     return (
@@ -25,10 +28,18 @@ function App(): JSX.Element {
                 <PlayersSection />
                 <TeamsSection />
                 <SettingsSection />
-                {/* <ProgressSection /> */}
             </main>
 
             <footer className="app__footer">
+                {hasSave && (
+                    <button
+                        type="button"
+                        className="btn btn--secondary btn--block"
+                        onClick={loadGame}
+                    >
+                        Продолжить игру
+                    </button>
+                )}
                 <button
                     type="button"
                     className="btn btn--primary btn--block"

@@ -1,6 +1,6 @@
 import { useEffect, type JSX } from "react";
 import { useGame } from "../store";
-import { getTurn } from "../utils";
+import { getTurn } from "../utils/utils";
 
 export function GameScreen(): JSX.Element {
     const {
@@ -34,13 +34,6 @@ export function GameScreen(): JSX.Element {
 
     const minutes = Math.floor(timeLeft / 60);
     const seconds = String(timeLeft % 60).padStart(2, "0");
-
-    // что написано на карточке, когда слова нет
-    const startLabel = isLoading
-        ? "Загрузка…"
-        : timeLeft === 0
-          ? "Следующий ход"
-          : "Продолжить";
 
     return (
         <div className="game">
@@ -78,17 +71,7 @@ export function GameScreen(): JSX.Element {
             </div>
 
             <main className="game__stage">
-                {wordsLeft === 0 ? (
-                    <div className="word-card">Слова закончились</div>
-                ) : currentWord === null ? (
-                    <button
-                        type="button"
-                        className="word-card"
-                        onClick={startTurn}
-                    >
-                        {startLabel}
-                    </button>
-                ) : (
+                {isRunning ? (
                     <button
                         type="button"
                         className="word-card"
@@ -96,10 +79,19 @@ export function GameScreen(): JSX.Element {
                     >
                         {currentWord}
                     </button>
+                ) : (
+                    <button
+                        type="button"
+                        className="word-card"
+                        disabled={isLoading}
+                        onClick={startTurn}
+                    >
+                        {isLoading ? "Загрузка…" : "Играть"}
+                    </button>
                 )}
             </main>
 
-            {currentWord !== null && wordsLeft > 0 && (
+            {isRunning && (
                 <button
                     type="button"
                     className="btn btn--secondary btn--block"
