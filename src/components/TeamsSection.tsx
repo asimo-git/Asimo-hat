@@ -1,10 +1,10 @@
 import type { JSX } from "react";
 import { Section } from "./Section";
 import { Stepper } from "./Stepper";
-
-import { MIN_PLAYERS_FOR_TEAMS, useGame } from "../store";
+import { useGame } from "../store";
 import type { Mode } from "../types";
 import { TeamsBoard } from "./TeamsBoard";
+import { MIN_PLAYERS_FOR_TEAMS } from "../constants";
 
 const MODES: { id: Mode; title: string; hint: string }[] = [
     {

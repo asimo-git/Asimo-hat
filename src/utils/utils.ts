@@ -1,4 +1,4 @@
-import type { Mode, Player } from "./types";
+import type { Mode, Player } from "../types";
 
 export interface Turn {
     explainer: string;

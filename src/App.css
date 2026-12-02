@@ -204,6 +204,7 @@
     bottom: 0;
     background: var(--color-bg);
     border-top: 1px solid var(--color-surface);
+    padding-top: 8px;
 }
 
 .app__footer .btn--secondary {
