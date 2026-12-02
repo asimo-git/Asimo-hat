@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { Section } from "./Section";
 import { Stepper } from "./Stepper";
 
-import { useGame } from "../store";
+import { MIN_PLAYERS_FOR_TEAMS, useGame } from "../store";
 import type { Mode } from "../types";
 import { TeamsBoard } from "./TeamsBoard";
 
@@ -10,12 +10,12 @@ const MODES: { id: Mode; title: string; hint: string }[] = [
     {
         id: "single",
         title: "Каждый за себя",
-        hint: "Один объясняет, остальные угадывают",
+        hint: "Один объясняет, остальные угадывают, очки получает только объясняющий",
     },
     {
         id: "circle",
         title: "Каждый за себя: по кругу",
-        hint: "Партнёр меняется каждый раунд",
+        hint: "Партнёр меняется каждый раунд, очки получают и объясняющий, и угадывающий",
     },
     {
         id: "teams",
@@ -35,20 +35,36 @@ export function TeamsSection(): JSX.Element {
     return (
         <Section title="Режим игры">
             <div className="modes">
-                {MODES.map((m) => (
-                    <label key={m.id} className="mode">
-                        <input
-                            type="radio"
-                            name="mode"
-                            checked={mode === m.id}
-                            onChange={() => setMode(m.id)}
-                        />
-                        <span className="mode__text">
-                            <span className="mode__title">{m.title}</span>
-                            <span className="hint">{m.hint}</span>
-                        </span>
-                    </label>
-                ))}
+                {MODES.map((m) => {
+                    const isDisabled =
+                        m.id === "teams" &&
+                        playersCount < MIN_PLAYERS_FOR_TEAMS;
+
+                    return (
+                        <label
+                            key={m.id}
+                            className={
+                                isDisabled ? "mode mode--disabled" : "mode"
+                            }
+                        >
+                            <input
+                                type="radio"
+                                name="mode"
+                                checked={mode === m.id}
+                                disabled={isDisabled}
+                                onChange={() => setMode(m.id)}
+                            />
+                            <span className="mode__text">
+                                <span className="mode__title">{m.title}</span>
+                                <span className="hint">
+                                    {isDisabled
+                                        ? `Нужно минимум ${MIN_PLAYERS_FOR_TEAMS} игрока`
+                                        : m.hint}
+                                </span>
+                            </span>
+                        </label>
+                    );
+                })}
             </div>
 
             {mode === "teams" && (
@@ -64,7 +80,7 @@ export function TeamsSection(): JSX.Element {
                     <button
                         type="button"
                         className="btn btn--secondary btn--block"
-                        disabled={playersCount < 4}
+                        disabled={playersCount < MIN_PLAYERS_FOR_TEAMS}
                         onClick={shuffleTeams}
                     >
                         Разделить случайно

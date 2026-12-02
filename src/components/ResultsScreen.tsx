@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { useGame } from "../store";
 
 export function ResultsScreen(): JSX.Element {
-    const { mode, players, scores, isLoading, startGame, exitGame } = useGame(
+    const { mode, players, scores, exitGame, round, nextRound } = useGame(
         (s) => s,
     );
 
@@ -22,7 +22,7 @@ export function ResultsScreen(): JSX.Element {
 
     return (
         <div className="results">
-            <h1 className="results__title">Игра окончена</h1>
+            <h1 className="results__title">{`Раунд ${round + 1} завершён`}</h1>
 
             <ol className="results__list">
                 {results.map(({ name, score }) => (
@@ -47,17 +47,17 @@ export function ResultsScreen(): JSX.Element {
                 <button
                     type="button"
                     className="btn btn--primary btn--block"
-                    disabled={isLoading}
-                    onClick={startGame}
+                    onClick={nextRound}
                 >
-                    {isLoading ? "Загрузка…" : "Играть снова"}
+                    Следующий раунд
                 </button>
+
                 <button
                     type="button"
                     className="btn btn--ghost btn--block"
                     onClick={exitGame}
                 >
-                    В меню
+                    Закончить игру
                 </button>
             </div>
         </div>

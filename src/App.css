@@ -233,6 +233,11 @@
     font-weight: 600;
 }
 
+.mode--disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
 /* ---------- Команды ---------- */
 .team {
     display: flex;

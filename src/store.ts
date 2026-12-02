@@ -6,6 +6,8 @@ import { playSound, unlockSounds } from "./utils/sounds";
 import { createThrottledStorage, flushStorage } from "./utils/throttledStorage";
 import { persist } from "zustand/middleware";
 
+export const MIN_PLAYERS_FOR_TEAMS = 4;
+
 interface GameStore {
     screen: "setup" | "game" | "review" | "results";
 
@@ -26,6 +28,8 @@ interface GameStore {
     scores: Record<string, number>;
     isRunning: boolean;
     isLoading: boolean;
+    round: number;
+    nextRound: () => void;
 
     addPlayer: (name: string) => void;
     removePlayer: (name: string) => void;
@@ -60,6 +64,7 @@ const emptyGame = {
     currentWord: null,
     timeLeft: 0,
     turn: 0,
+    round: 0,
     scores: {},
     isRunning: false,
 };
@@ -70,9 +75,9 @@ export const useGame = create<GameStore>()(
             screen: "setup",
 
             players: [],
-            mode: "teams",
+            mode: "single",
             teamsCount: 2,
-            dictionaryIds: ["general"],
+            dictionaryIds: ["easy"],
             wordsCount: 40,
             turnSeconds: 45,
 
@@ -94,9 +99,16 @@ export const useGame = create<GameStore>()(
                 }),
 
             removePlayer: (name) =>
-                set((s) => ({
-                    players: s.players.filter((p) => p.name !== name),
-                })),
+                set((s) => {
+                    const players = s.players.filter((p) => p.name !== name);
+                    // команды возможны только от 4 игроков
+                    const mode =
+                        players.length < MIN_PLAYERS_FOR_TEAMS &&
+                        s.mode === "teams"
+                            ? "single"
+                            : s.mode;
+                    return { players, mode };
+                }),
 
             setMode: (mode) => set({ mode }),
 
@@ -193,13 +205,13 @@ export const useGame = create<GameStore>()(
             loadGame: () => set({ screen: "game", isRunning: false }),
 
             exitGame: () => {
-                // игра не закончена: ставим на паузу и сохраняем всё как есть
-                if (get().words.length > 0) {
-                    set({ screen: "setup", isRunning: false });
+                // итоги просмотрены: игра закончена, чистим игровые данные
+                if (get().screen === "results") {
+                    set({ ...emptyGame, screen: "setup" });
                     return;
                 }
-                // игра закончена (экран итогов): чистим игровые данные
-                set({ ...emptyGame, screen: "setup" });
+                // игра не закончена: ставим на паузу и сохраняем всё как есть
+                set({ screen: "setup", isRunning: false });
             },
 
             // ---------- Ход ----------
@@ -334,8 +346,6 @@ export const useGame = create<GameStore>()(
                     newScores[name] = (newScores[name] ?? 0) + guessedCount;
                 });
 
-                const isFinished = words.every((w) => w.guessed);
-
                 set({
                     scores: newScores,
                     roundWords: [],
@@ -343,11 +353,21 @@ export const useGame = create<GameStore>()(
                     turn: turn + 1,
                     timeLeft: turnSeconds,
                     isRunning: false,
-                    // игра закончена: слов нет, значит сохранённой игры тоже нет
-                    words: isFinished ? [] : words,
-                    screen: isFinished ? "results" : "game",
+                    // слова остаются: они понадобятся в следующем раунде
+                    screen: words.every((w) => w.guessed) ? "results" : "game",
                 });
             },
+
+            nextRound: () =>
+                set((s) => ({
+                    round: s.round + 1,
+                    words: s.words.map((w) => ({ ...w, guessed: false })),
+                    roundWords: [],
+                    currentWord: null,
+                    timeLeft: s.turnSeconds,
+                    isRunning: false,
+                    screen: "game",
+                })),
         }),
         {
             name: "hat:autosave",

@@ -18,6 +18,7 @@ export function GameScreen(): JSX.Element {
         tick,
         guessWord,
         skipWord,
+        round,
     } = useGame((s) => s);
 
     // один интервал на время, пока таймер запущен
@@ -47,7 +48,8 @@ export function GameScreen(): JSX.Element {
                     ◀
                 </button>
 
-                <span className="game__team">{teamTitle}</span>
+                <span className="game__team">Раунд {round + 1}</span>
+                {teamTitle && <span className="game__team">{teamTitle}</span>}
 
                 <button
                     type="button"
