@@ -5,30 +5,7 @@ import { getTurn } from "./utils/utils";
 import { playSound, unlockSounds } from "./utils/sounds";
 import { createThrottledStorage, flushStorage } from "./utils/throttledStorage";
 import { persist } from "zustand/middleware";
-
-export const MIN_PLAYERS_FOR_TEAMS = 4;
-export const TEAM_NAMES = [
-    "Пушистые тапки",
-    "Ленивые ниндзя",
-    "Грозные котики",
-    "Летучие пельмени",
-    "Хитрые бегемоты",
-    "Сонные совы",
-    "Дикие огурцы",
-    "Танцующие пингвины",
-    "Бешеные кабачки",
-    "Весёлые зомби",
-    "Крепкие орешки",
-    "Космические хомяки",
-    "Мудрые бобры",
-    "Голодные драконы",
-    "Тайные агенты",
-    "Рыжие тараканы",
-    "Дружные вафли",
-    "Великие комбинаторы",
-    "Бравые лягушки",
-    "Мохнатые шмели",
-];
+import { MIN_PLAYERS_FOR_TEAMS, TEAM_NAMES } from "./constants";
 
 interface GameStore {
     screen: "setup" | "game" | "review" | "results";
@@ -395,6 +372,9 @@ export const useGame = create<GameStore>()(
                     newScores[name] = (newScores[name] ?? 0) + guessedCount;
                 });
 
+                const isFinished = words.every((w) => w.guessed);
+                if (isFinished) playSound("win");
+
                 set({
                     scores: newScores,
                     roundWords: [],
@@ -403,7 +383,7 @@ export const useGame = create<GameStore>()(
                     timeLeft: turnSeconds,
                     isRunning: false,
                     // слова остаются: они понадобятся в следующем раунде
-                    screen: words.every((w) => w.guessed) ? "results" : "game",
+                    screen: isFinished ? "results" : "game",
                 });
             },
 

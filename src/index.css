@@ -1,21 +1,25 @@
 :root {
   /* Палитра */
-  --color-bg: #ebefef;
+  /* --color-bg: #ebefef;
   --color-surface: #e1e6e9;
   --color-accent: #b39374;
   --color-accent-dark: #7a6057;
-  --color-text: #392a2c;
-  /* --color-bg: #e8eee9;
-  --color-surface: #dce6df;
-  --color-accent: #b84a4a;
-  --color-accent-dark: #526b55;
-  --color-text: #332b2a; */
+  --color-text: #392a2c; */
+  --color-bg: #edf0ee;
+  --color-surface: #e0e5e2;
+  --color-accent: #cdb98f;
+  --color-accent-dark: #36574b;
+  --color-text: #26332e;
 
   /* Размеры */
   --radius: 14px;
   --gap: 12px;
   --tap: 48px;
-  /* минимальный размер зоны нажатия */
+  --gap-sm: 8px;
+  --radius-pill: 999px;
+  --shadow: 0 4px 12px rgb(57 42 44 / 0.25);
+  --transition-colors: background-color 0.15s ease, border-color 0.15s ease;
+
 
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--color-text);
@@ -45,4 +49,11 @@ select {
 
 button {
   cursor: pointer;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

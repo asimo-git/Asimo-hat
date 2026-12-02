@@ -2,12 +2,14 @@ import startUrl from "../assets/start.mp3";
 import endUrl from "../assets/end.mp3";
 import warningUrl from "../assets/warning.mp3";
 import skipUrl from "../assets/skip.mp3";
+import winUrl from "../assets/win.mp3";
 
 const sounds = {
     start: new Audio(startUrl),
     end: new Audio(endUrl),
     warning: new Audio(warningUrl),
     skip: new Audio(skipUrl),
+    win: new Audio(winUrl),
 };
 
 export type SoundName = keyof typeof sounds;

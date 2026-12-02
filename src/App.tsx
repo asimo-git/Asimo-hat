@@ -14,41 +14,50 @@ function App(): JSX.Element {
     const hasSave = useGame((s) => s.words.length > 0);
     const loadGame = useGame((s) => s.loadGame);
 
-    if (screen === "game") return <GameScreen />;
-    if (screen === "review") return <ReviewScreen />;
-    if (screen === "results") return <ResultsScreen />;
+    let content: JSX.Element;
 
-    return (
-        <div className="app">
-            <header className="app__header">
-                <h1 className="app__title">Шляпа</h1>
-            </header>
+    if (screen === "game") content = <GameScreen />;
+    else if (screen === "review") content = <ReviewScreen />;
+    else if (screen === "results") content = <ResultsScreen />;
+    else
+        content = (
+            <div className="app">
+                <header className="app__header">
+                    <img src="/logo.png" alt="Logo" className="app__logo" />
+                    <h1 className="app__title">Шляпа</h1>
+                </header>
 
-            <main className="app__main">
-                <PlayersSection />
-                <TeamsSection />
-                <SettingsSection />
-            </main>
+                <main className="app__main">
+                    <PlayersSection />
+                    <TeamsSection />
+                    <SettingsSection />
+                </main>
 
-            <footer className="app__footer">
-                {hasSave && (
+                <footer className="app__footer">
+                    {hasSave && (
+                        <button
+                            type="button"
+                            className="btn btn--secondary btn--block"
+                            onClick={loadGame}
+                        >
+                            Продолжить игру
+                        </button>
+                    )}
                     <button
                         type="button"
-                        className="btn btn--secondary btn--block"
-                        onClick={loadGame}
+                        className="btn btn--primary btn--block"
+                        disabled={playersCount < 2}
+                        onClick={startGame}
                     >
-                        Продолжить игру
+                        Начать игру
                     </button>
-                )}
-                <button
-                    type="button"
-                    className="btn btn--primary btn--block"
-                    disabled={playersCount < 2}
-                    onClick={startGame}
-                >
-                    Начать игру
-                </button>
-            </footer>
+                </footer>
+            </div>
+        );
+
+    return (
+        <div key={screen} className="screen-anim">
+            {content}
         </div>
     );
 }

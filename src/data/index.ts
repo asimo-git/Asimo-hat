@@ -35,4 +35,14 @@ export const DICTIONARIES: Dictionary[] = [
         title: "Medium(en)",
         load: () => import("./medium-en.json").then((m) => m.default),
     },
+    {
+        id: "characters",
+        title: "Персонажи",
+        load: () => import("./characters.json").then((m) => m.default),
+    },
+    {
+        id: "sex-education",
+        title: "18+",
+        load: () => import("./sex-education.json").then((m) => m.default),
+    },
 ];
