@@ -7,6 +7,28 @@ import { createThrottledStorage, flushStorage } from "./utils/throttledStorage";
 import { persist } from "zustand/middleware";
 
 export const MIN_PLAYERS_FOR_TEAMS = 4;
+export const TEAM_NAMES = [
+    "Пушистые тапки",
+    "Ленивые ниндзя",
+    "Грозные котики",
+    "Летучие пельмени",
+    "Хитрые бегемоты",
+    "Сонные совы",
+    "Дикие огурцы",
+    "Танцующие пингвины",
+    "Бешеные кабачки",
+    "Весёлые зомби",
+    "Крепкие орешки",
+    "Космические хомяки",
+    "Мудрые бобры",
+    "Голодные драконы",
+    "Тайные агенты",
+    "Рыжие тараканы",
+    "Дружные вафли",
+    "Великие комбинаторы",
+    "Бравые лягушки",
+    "Мохнатые шмели",
+];
 
 interface GameStore {
     screen: "setup" | "game" | "review" | "results";
@@ -29,6 +51,8 @@ interface GameStore {
     isRunning: boolean;
     isLoading: boolean;
     round: number;
+    teamNames: string[];
+    renameTeam: (team: number, name: string) => void;
     nextRound: () => void;
 
     addPlayer: (name: string) => void;
@@ -80,6 +104,7 @@ export const useGame = create<GameStore>()(
             dictionaryIds: ["easy"],
             wordsCount: 40,
             turnSeconds: 45,
+            teamNames: resizeTeamNames([], 2),
 
             ...emptyGame,
             isLoading: false,
@@ -125,7 +150,11 @@ export const useGame = create<GameStore>()(
                         placed = [...placed, moved];
                         return moved;
                     });
-                    return { teamsCount: count, players };
+                    return {
+                        teamsCount: count,
+                        teamNames: resizeTeamNames(s.teamNames, count),
+                        players,
+                    };
                 }),
 
             setPlayerTeam: (name, team) =>
@@ -147,10 +176,30 @@ export const useGame = create<GameStore>()(
 
                     return {
                         teamsCount,
+                        teamNames: resizeTeamNames(s.teamNames, teamsCount),
                         players: s.players.map((p) => ({
                             ...p,
                             team: teamByName.get(p.name) ?? 0,
                         })),
+                    };
+                }),
+
+            renameTeam: (team, name) =>
+                set((s) => {
+                    const trimmed = name.trim();
+                    const isDuplicate = s.teamNames.some(
+                        (n, i) =>
+                            i !== team &&
+                            n.toLowerCase() === trimmed.toLowerCase(),
+                    );
+
+                    // пустые названия и повторы игнорируем
+                    if (!trimmed || isDuplicate) return s;
+
+                    return {
+                        teamNames: s.teamNames.map((n, i) =>
+                            i === team ? trimmed : n,
+                        ),
                     };
                 }),
 
@@ -335,7 +384,7 @@ export const useGame = create<GameStore>()(
                 // кому идут очки
                 const winners =
                     mode === "teams"
-                        ? [`Команда ${(team ?? 0) + 1}`]
+                        ? [String(team ?? 0)]
                         : mode === "circle" && guesser
                           ? [explainer, guesser]
                           : [explainer];
@@ -371,7 +420,7 @@ export const useGame = create<GameStore>()(
         }),
         {
             name: "hat:autosave",
-            version: 1,
+            version: 2,
             storage: createThrottledStorage<GameStore>(),
             // после перезагрузки таймер всегда стоит
             merge: (saved, current) => ({
@@ -421,4 +470,22 @@ function smallestTeam(players: Player[], teamsCount: number): number {
         (_, team) => players.filter((p) => p.team === team).length,
     );
     return sizes.indexOf(Math.min(...sizes));
+}
+
+function pickTeamName(used: string[]): string {
+    const usedLower = used.map((n) => n.toLowerCase());
+    const free = TEAM_NAMES.filter((n) => !usedLower.includes(n.toLowerCase()));
+    if (free.length > 0) return free[Math.floor(Math.random() * free.length)];
+
+    // забавные названия закончились
+    let n = used.length + 1;
+    while (usedLower.includes(`команда ${n}`)) n++;
+    return `Команда ${n}`;
+}
+
+// список названий нужной длины: лишние убираем, недостающие добавляем
+function resizeTeamNames(names: string[], count: number): string[] {
+    const result = names.slice(0, count);
+    while (result.length < count) result.push(pickTeamName(result));
+    return result;
 }

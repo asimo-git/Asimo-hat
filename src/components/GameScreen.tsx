@@ -18,6 +18,7 @@ export function GameScreen(): JSX.Element {
         tick,
         guessWord,
         skipWord,
+        teamNames,
         round,
     } = useGame((s) => s);
 
@@ -31,7 +32,7 @@ export function GameScreen(): JSX.Element {
     const wordsLeft = words.filter((w) => !w.guessed).length;
 
     const { explainer, guesser, team } = getTurn(players, mode, turn);
-    const teamTitle = team === null ? null : `Команда ${team + 1}`;
+    const teamTitle = team === null ? null : teamNames[team];
 
     const minutes = Math.floor(timeLeft / 60);
     const seconds = String(timeLeft % 60).padStart(2, "0");
@@ -49,7 +50,6 @@ export function GameScreen(): JSX.Element {
                 </button>
 
                 <span className="game__team">Раунд {round + 1}</span>
-                {teamTitle && <span className="game__team">{teamTitle}</span>}
 
                 <button
                     type="button"
@@ -63,9 +63,12 @@ export function GameScreen(): JSX.Element {
             </header>
 
             <div className="game__turn">
-                <span className="game__player">{explainer}</span>
-                <span className="game__arrow">➔</span>
-                <span className="game__player">{guesser ?? "все"}</span>
+                {teamTitle && <p className="game__team">{teamTitle}</p>}
+                <div>
+                    <span className="game__player">{explainer}</span>
+                    <span className="game__arrow">➔</span>
+                    <span className="game__player">{guesser ?? "все"}</span>
+                </div>
             </div>
 
             <div className="game__timer">

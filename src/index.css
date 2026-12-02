@@ -1,15 +1,15 @@
 :root {
   /* Палитра */
-  /* --color-bg: #ebefef;
+  --color-bg: #ebefef;
   --color-surface: #e1e6e9;
   --color-accent: #b39374;
   --color-accent-dark: #7a6057;
-  --color-text: #392a2c; */
-  --color-bg: #e8eee9;
+  --color-text: #392a2c;
+  /* --color-bg: #e8eee9;
   --color-surface: #dce6df;
   --color-accent: #b84a4a;
   --color-accent-dark: #526b55;
-  --color-text: #332b2a;
+  --color-text: #332b2a; */
 
   /* Размеры */
   --radius: 14px;

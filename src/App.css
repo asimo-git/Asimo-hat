@@ -256,10 +256,23 @@
     border-left-color: var(--color-accent-dark);
 }
 
-.team__title {
-    margin: 0 0 4px;
+.team__name {
+    width: 100%;
+    min-height: 36px;
+    margin-bottom: 4px;
+    padding: 0 8px;
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 10px;
     font-size: 1rem;
+    font-weight: 700;
     color: var(--color-accent-dark);
+    outline: none;
+}
+
+.team__name:focus {
+    border-color: var(--color-accent);
+    background: var(--color-surface);
 }
 
 .team__member {

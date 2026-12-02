@@ -3,8 +3,15 @@ import { useGame } from "../store";
 import { getTurn } from "../utils/utils";
 
 export function ReviewScreen(): JSX.Element {
-    const { mode, players, turn, roundWords, toggleRoundWord, finishRound } =
-        useGame((s) => s);
+    const {
+        mode,
+        players,
+        turn,
+        roundWords,
+        toggleRoundWord,
+        finishRound,
+        teamNames,
+    } = useGame((s) => s);
 
     const { explainer, guesser, team } = getTurn(players, mode, turn);
     const guessedCount = roundWords.filter((w) => w.guessed).length;
@@ -14,7 +21,7 @@ export function ReviewScreen(): JSX.Element {
             <header className="review__header">
                 <h1 className="review__title">Итоги раунда</h1>
                 <p className="hint">
-                    {team !== null && `Команда ${team + 1}: `}
+                    <b>{team !== null && `${teamNames[team]}: `}</b>
                     {explainer} ➔ {guesser ?? "все"}
                 </p>
                 <p className="review__count">

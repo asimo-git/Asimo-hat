@@ -66,7 +66,7 @@ export function TeamsBoard(): JSX.Element {
                             drag?.overTeam === team ? "team team--over" : "team"
                         }
                     >
-                        <h3 className="team__title">{`Команда ${team + 1}`}</h3>
+                        <TeamNameInput team={team} />
 
                         {members.length === 0 && (
                             <p className="hint">Перетащите игрока сюда</p>
@@ -112,5 +112,31 @@ export function TeamsBoard(): JSX.Element {
                 </div>
             )}
         </>
+    );
+}
+
+function TeamNameInput({ team }: { team: number }): JSX.Element {
+    const name = useGame((s) => s.teamNames[team]);
+    const renameTeam = useGame((s) => s.renameTeam);
+    const [draft, setDraft] = useState(name);
+
+    const commit = (): void => {
+        renameTeam(team, draft);
+        setDraft(useGame.getState().teamNames[team]);
+    };
+
+    return (
+        <input
+            className="team__name"
+            type="text"
+            maxLength={24}
+            value={draft}
+            aria-label="Название команды"
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+            }}
+        />
     );
 }
