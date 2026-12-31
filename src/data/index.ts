@@ -45,4 +45,9 @@ export const DICTIONARIES: Dictionary[] = [
         title: "18+",
         load: () => import("./sex-education.json").then((m) => m.default),
     },
+    {
+        id: "new-year",
+        title: "New Year",
+        load: () => import("./new-year.json").then((m) => m.default),
+    },
 ];
